@@ -1,11 +1,11 @@
 name: sea2see_collection_qr_common
 description: "A new Flutter plugin project."
 version: 0.0.1
-homepage:
+publish_to: none
 
 environment:
   sdk: ^3.5.1
-  flutter: '>=3.3.0'
+  flutter: ">=3.3.0"
 
 dependencies:
   flutter:

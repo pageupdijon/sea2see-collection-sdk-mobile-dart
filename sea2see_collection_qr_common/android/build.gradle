@@ -1,4 +1,4 @@
-group = "com.example.sea2see_collection_qr_zebra"
+group = "com.example.sea2see_collection_qr_common"
 version = "1.0-SNAPSHOT"
 
 
@@ -27,7 +27,7 @@ apply plugin: "kotlin-android"
 
 android {
     if (project.android.hasProperty("namespace")) {
-        namespace = "com.example.sea2see_collection_qr_zebra"
+        namespace = "com.example.sea2see_collection_qr_common"
     }
 
     compileSdk = 34

@@ -1,0 +1,3 @@
+enum RfidTypeEnum {
+  zebra,
+}
