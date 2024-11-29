@@ -16,13 +16,25 @@ dependencies:
       path: src
       ref: main
   sea2see_collection_qr_common:
-    path: ../sea2see_collection_qr_common
+    git:
+      url: https://github.com/pageupdijon/sea2see-collection-sdk-mobile-dart
+      path: sea2see_collection_qr_common
+      ref: main
   sea2see_collection_qr_zebra:
-    path: ../sea2see_collection_qr_zebra
+    git:
+      url: https://github.com/pageupdijon/sea2see-collection-sdk-mobile-dart
+      path: sea2see_collection_qr_zebra
+      ref: main
   sea2see_collection_zebra:
-    path: ../sea2see_collection_zebra
+    git:
+      url: https://github.com/pageupdijon/sea2see-collection-sdk-mobile-dart
+      path: sea2see_collection_zebra
+      ref: main
   sea2see_collection_core:
-    path: ../sea2see_collection_core
+    git:
+      url: https://github.com/pageupdijon/sea2see-collection-sdk-mobile-dart
+      path: sea2see_collection_core
+      ref: main
 
 dev_dependencies:
   flutter_test:
