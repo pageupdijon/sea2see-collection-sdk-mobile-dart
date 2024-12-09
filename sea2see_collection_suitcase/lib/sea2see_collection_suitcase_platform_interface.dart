@@ -8,7 +8,8 @@ abstract class Sea2seeCollectionSuitcasePlatform extends PlatformInterface {
 
   static final Object _token = Object();
 
-  static Sea2seeCollectionSuitcasePlatform _instance = MethodChannelSea2seeCollectionSuitcase();
+  static Sea2seeCollectionSuitcasePlatform _instance =
+      MethodChannelSea2seeCollectionSuitcase();
 
   /// The default instance of [Sea2seeCollectionSuitcasePlatform] to use.
   ///
@@ -25,5 +26,27 @@ abstract class Sea2seeCollectionSuitcasePlatform extends PlatformInterface {
 
   Future<String?> getPlatformVersion() {
     throw UnimplementedError('platformVersion() has not been implemented.');
+  }
+
+  Future<bool?> configurePower(int power) {
+    throw UnimplementedError('configurePower() has not been implemented.');
+  }
+
+  Future<bool?> connect(String connectionType) {
+    throw UnimplementedError('connect() has not been implemented.');
+  }
+
+  Future<bool?> disconnect() {
+    throw UnimplementedError('disconnect() has not been implemented.');
+  }
+
+  Stream<String> get epcStream => throw UnimplementedError();
+
+  Future<bool?> startInventory() {
+    throw UnimplementedError('startInventory() has not been implemented.');
+  }
+
+  Future<bool?> stopInventory() {
+    throw UnimplementedError('stopInventory() has not been implemented.');
   }
 }

@@ -186,6 +186,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "5.0.2"
+  sea2see_collection_core:
+    dependency: transitive
+    description:
+      path: "../../sea2see_collection_core"
+      relative: true
+    source: path
+    version: "0.0.1"
   sea2see_collection_suitcase:
     dependency: "direct main"
     description:

@@ -15,6 +15,8 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler {
   /// This local reference serves to register the plugin with the Flutter Engine and unregister it
   /// when the Flutter Engine is detached from the Activity
   private lateinit var channel : MethodChannel
+    private var eventSink: EventChannel.EventSink? = null
+
 
   override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
     channel = MethodChannel(flutterPluginBinding.binaryMessenger, "sea2see_collection_suitcase")
@@ -22,9 +24,24 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler {
   }
 
   override fun onMethodCall(call: MethodCall, result: Result) {
-    if (call.method == "getPlatformVersion") {
-      result.success("Android ${android.os.Build.VERSION.RELEASE}")
-    } else {
+    if(call.method == "configurePower") {
+
+    }
+    else if(call.method == "connect") {
+
+    }
+    else if(call.method == "disconnect") {
+
+    }
+    else if(call.method == "startInventory") {
+
+      eventSink?.success("Inventory started")
+
+    }
+    else if (call.method == "stopInventory") {
+
+    }
+    else {
       result.notImplemented()
     }
   }
@@ -32,4 +49,11 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler {
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
     channel.setMethodCallHandler(null)
   }
+
+  override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+    eventSink = events
+  }
+
+
+  // Here access sdk methods
 }

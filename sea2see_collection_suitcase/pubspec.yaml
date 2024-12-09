@@ -12,6 +12,13 @@ dependencies:
     sdk: flutter
   plugin_platform_interface: ^2.0.2
 
+
+  sea2see_collection:
+    git:
+      url: git@github.com:pageupdijon/sea2see-collection-sdk-mobile-dart.git
+      path : sea2see_collection_core
+
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

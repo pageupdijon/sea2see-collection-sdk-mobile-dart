@@ -18,6 +18,21 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+
+        maven {
+            url = uri("https://pageup.jfrog.io/pageup/libs-snapshot-local")
+            credentials {
+                username = "tbernard"
+                password = "G5N9Hi#JM&!b6!N@"
+            }
+        }
+        maven {
+            url = uri("https://pageup.jfrog.io/pageup/libs-release-local")
+            credentials {
+                username = "tbernard"
+                password = "G5N9Hi#JM&!b6!N@"
+            }
+        }
     }
 }
 
@@ -65,4 +80,13 @@ android {
             }
         }
     }
+}
+
+
+dependencies {
+    implementation("com.pageup.bb.logger:bb-logger:1.6-SNAPSHOT")
+    implementation("com.pageup.lab.bbb:bbb-starter-base:1.0-SNAPSHOT")
+    implementation("com.pageup.bb.module.serialcomms:bb-commands:1.5-SNAPSHOT")
+    implementation("com.pageup.bb.module.serialcomms:bb-serialcomms:1.6-SNAPSHOT")
+    implementation("com.pageup.lab.reader.uhf:pu-reader-uhf-bbcomm-commands:1.3-SNAPSHOT")
 }
