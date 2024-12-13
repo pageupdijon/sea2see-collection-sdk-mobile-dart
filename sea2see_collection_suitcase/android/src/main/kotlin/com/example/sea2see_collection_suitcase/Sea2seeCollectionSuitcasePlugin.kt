@@ -1,59 +1,154 @@
 package com.example.sea2see_collection_suitcase
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothSocket
+import android.content.Context
+import android.util.Log
 import androidx.annotation.NonNull
+import com.pageup.bb.module.serialcomms.BBCommandHandler
+import com.pageup.bb.module.serialcomms.BBDefaultComm
+import com.pageup.bb.module.serialcomms.BBResponseHandler
+import com.pageup.bb.module.serialcomms.command.BBCommand
+import com.pageup.bb.module.serialcomms.command.BBResponse
+import com.pageup.bb.module.serialcomms.command.CommandFactory
+import com.pageup.bb.module.serialcomms.command.ResponseFactory
+import com.pageup.bb.uhfbox.commands.BBUHFReaderVersionCommand
+import com.pageup.bb.uhfbox.commands.BBUHFReaderVersionResponse
 
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.EventChannel.StreamHandler
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.Properties
+import java.util.UUID
 
 /** Sea2seeCollectionSuitcasePlugin */
-class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler {
-  /// The MethodChannel that will the communication between Flutter and native Android
-  ///
-  /// This local reference serves to register the plugin with the Flutter Engine and unregister it
-  /// when the Flutter Engine is detached from the Activity
-  private lateinit var channel : MethodChannel
+class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamHandler,
+    BBResponseHandler,
+    BBCommandHandler {
+    /// The MethodChannel that will the communication between Flutter and native Android
+    ///
+    /// This local reference serves to register the plugin with the Flutter Engine and unregister it
+    /// when the Flutter Engine is detached from the Activity
+    private lateinit var channel : MethodChannel
     private var eventSink: EventChannel.EventSink? = null
 
+    private lateinit var context: Context
+    private lateinit var socket: BluetoothSocket
 
-  override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-    channel = MethodChannel(flutterPluginBinding.binaryMessenger, "sea2see_collection_suitcase")
-    channel.setMethodCallHandler(this)
-  }
+    private val bluetoothManager: BluetoothManager? by lazy { context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager }
+    private val bluetoothAdapter: BluetoothAdapter? by lazy { bluetoothManager?.adapter }
 
-  override fun onMethodCall(call: MethodCall, result: Result) {
-    if(call.method == "configurePower") {
+    private var inputStream: InputStream? = null
+    private var outputStream: OutputStream? = null
 
+    private var communicator: BBDefaultComm? = null
+
+
+    override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
+        channel = MethodChannel(flutterPluginBinding.binaryMessenger, "sea2see_collection_suitcase")
+        channel.setMethodCallHandler(this)
+
+        context = flutterPluginBinding.applicationContext
+
+        CommandFactory.addCommand(BBUHFReaderVersionCommand::class.java)
+        ResponseFactory.addResponse(BBUHFReaderVersionResponse::class.java)
     }
-    else if(call.method == "connect") {
 
+    override fun onMethodCall(call: MethodCall, result: Result) {
+        try {
+            when (call.method) {
+                "connect" -> {
+                    val macAddress = call.argument<String>("macAddress") ?: throw NullPointerException("Mac address not found")
+                    Log.i("onMethodCall", "Start connecting to device $macAddress")
+                    val device = bluetoothAdapter?.getRemoteDevice(macAddress) ?: throw NullPointerException("Device not found")
+
+                    val uuid: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+                    socket = device.createRfcommSocketToServiceRecord(uuid)
+
+                    inputStream = socket.inputStream
+                    outputStream = socket.outputStream
+
+                    socket.connect()
+                }
+                "disconnect" -> {
+                    communicator?.disconnect()
+                    socket.inputStream?.close()
+                    socket.outputStream?.close()
+                    socket.close()
+                }
+                "configurePower" -> {
+
+                }
+                "startInventory" -> {
+
+                    eventSink?.success("Inventory started")
+                }
+                "stopInventory" -> {
+                    Log.i("onMethodCall", "stopInventory")
+                    eventSink?.endOfStream()
+
+                }
+                else -> {
+                    result.notImplemented()
+                }
+            }
+        }
+        catch (e : Exception){
+            Log.e("onMethodCall", e.message ?: "")
+            result.error("-1", e.message ?: "error", e.stackTrace)
+        }
     }
-    else if(call.method == "disconnect") {
 
+    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        channel.setMethodCallHandler(null)
     }
-    else if(call.method == "startInventory") {
 
-      eventSink?.success("Inventory started")
-
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+        eventSink = events
     }
-    else if (call.method == "stopInventory") {
 
+    override fun onCancel(arguments: Any?) {
+        eventSink = null
     }
-    else {
-      result.notImplemented()
+
+
+    private fun createCommunicator(inputStream: InputStream, outputStream: OutputStream): Boolean {
+        val properties = Properties()
+        properties["bb.session.secured"] = "false"
+
+        communicator = BBDefaultComm(properties, inputStream, outputStream)
+
+        communicator!!.setResponseHandler(this)
+        communicator!!.setCommandHandler(this)
+        return true
     }
-  }
 
-  override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-    channel.setMethodCallHandler(null)
-  }
+    override fun gotResponse(p0: BBResponse?) {
+        TODO("Not yet implemented")
+    }
 
-  override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
-    eventSink = events
-  }
+    override fun gotResponseWithError(p0: BBResponse?) {
+        TODO("Not yet implemented")
+    }
 
+    override fun sentResponse(p0: BBResponse?) {
+        TODO("Not yet implemented")
+    }
 
-  // Here access sdk methods
+    override fun gotCommand(p0: BBCommand?) {
+        TODO("Not yet implemented")
+    }
+
+    override fun sentCommand(p0: BBCommand?) {
+        TODO("Not yet implemented")
+    }
 }
