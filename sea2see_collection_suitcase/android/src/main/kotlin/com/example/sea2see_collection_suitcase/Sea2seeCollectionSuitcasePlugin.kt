@@ -13,6 +13,10 @@ import com.pageup.bb.module.serialcomms.command.BBCommand
 import com.pageup.bb.module.serialcomms.command.BBResponse
 import com.pageup.bb.module.serialcomms.command.CommandFactory
 import com.pageup.bb.module.serialcomms.command.ResponseFactory
+import com.pageup.bb.uhfbox.commands.BBUHFReaderGotTagsCommand
+import com.pageup.bb.uhfbox.commands.BBUHFReaderSetPowerCommand
+import com.pageup.bb.uhfbox.commands.BBUHFReaderStartCommand
+import com.pageup.bb.uhfbox.commands.BBUHFReaderStopCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderVersionCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderVersionResponse
 
@@ -31,9 +35,7 @@ import java.util.Properties
 import java.util.UUID
 
 /** Sea2seeCollectionSuitcasePlugin */
-class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamHandler,
-    BBResponseHandler,
-    BBCommandHandler {
+class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamHandler {
     /// The MethodChannel that will the communication between Flutter and native Android
     ///
     /// This local reference serves to register the plugin with the Flutter Engine and unregister it
@@ -59,8 +61,25 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
 
         context = flutterPluginBinding.applicationContext
 
-        CommandFactory.addCommand(BBUHFReaderVersionCommand::class.java)
-        ResponseFactory.addResponse(BBUHFReaderVersionResponse::class.java)
+        // Used command and responses must be registered here
+//        CommandFactory.addCommand(BBUHFReaderVersionCommand::class.java)
+        CommandFactory.addCommand(BBUHFReaderSetPowerCommand::class.java)
+        CommandFactory.addCommand(BBUHFReaderGotTagsCommand::class.java)
+
+//        ResponseFactory.addResponse(BBUHFReaderVersionResponse::class.java)
+    }
+
+
+    private val inventoryCommandHolder = object : BBCommandHandler {
+        override fun gotCommand(p0: BBCommand?) {
+            Log.d("inventoryCommandHolder", "gotCommand, $p0")
+            if (p0 is BBUHFReaderGotTagsCommand) {
+                val tag = p0.tags.firstOrNull()
+                eventSink?.success(tag?.firstOrNull())
+            }
+        }
+
+        override fun sentCommand(p0: BBCommand?) { }
     }
 
     override fun onMethodCall(call: MethodCall, result: Result) {
@@ -78,6 +97,9 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
                     outputStream = socket.outputStream
 
                     socket.connect()
+                    val properties = Properties()
+                    properties["bb.session.secured"] = "false"
+                    communicator = BBDefaultComm(properties, inputStream, outputStream)
                 }
                 "disconnect" -> {
                     communicator?.disconnect()
@@ -86,16 +108,17 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
                     socket.close()
                 }
                 "configurePower" -> {
-
+                    val power = call.argument<Int>("power") ?: throw NullPointerException("Power not found")
+                    val command = BBUHFReaderSetPowerCommand()
+                    command.power = power.toDouble()
+                    communicator?.sendCommand(command)
                 }
                 "startInventory" -> {
-
-                    eventSink?.success("Inventory started")
+                    communicator?.setCommandHandler(inventoryCommandHolder)
+                    communicator?.sendCommand(BBUHFReaderStartCommand())
                 }
                 "stopInventory" -> {
-                    Log.i("onMethodCall", "stopInventory")
-                    eventSink?.endOfStream()
-
+                    communicator?.sendCommand(BBUHFReaderStopCommand())
                 }
                 else -> {
                     result.notImplemented()
@@ -118,37 +141,5 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
 
     override fun onCancel(arguments: Any?) {
         eventSink = null
-    }
-
-
-    private fun createCommunicator(inputStream: InputStream, outputStream: OutputStream): Boolean {
-        val properties = Properties()
-        properties["bb.session.secured"] = "false"
-
-        communicator = BBDefaultComm(properties, inputStream, outputStream)
-
-        communicator!!.setResponseHandler(this)
-        communicator!!.setCommandHandler(this)
-        return true
-    }
-
-    override fun gotResponse(p0: BBResponse?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun gotResponseWithError(p0: BBResponse?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun sentResponse(p0: BBResponse?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun gotCommand(p0: BBCommand?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun sentCommand(p0: BBCommand?) {
-        TODO("Not yet implemented")
     }
 }
