@@ -100,25 +100,38 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
                     val properties = Properties()
                     properties["bb.session.secured"] = "false"
                     communicator = BBDefaultComm(properties, inputStream, outputStream)
+
+
+                    // Must return a bool
                 }
                 "disconnect" -> {
                     communicator?.disconnect()
                     socket.inputStream?.close()
                     socket.outputStream?.close()
                     socket.close()
+
+                    // Must return a bool
                 }
                 "configurePower" -> {
                     val power = call.argument<Int>("power") ?: throw NullPointerException("Power not found")
                     val command = BBUHFReaderSetPowerCommand()
                     command.power = power.toDouble()
                     communicator?.sendCommand(command)
+
+                    // Must return a bool
                 }
                 "startInventory" -> {
                     communicator?.setCommandHandler(inventoryCommandHolder)
                     communicator?.sendCommand(BBUHFReaderStartCommand())
+
+
+                    // Must return a bool
                 }
                 "stopInventory" -> {
                     communicator?.sendCommand(BBUHFReaderStopCommand())
+
+
+                    // Must return a bool
                 }
                 else -> {
                     result.notImplemented()

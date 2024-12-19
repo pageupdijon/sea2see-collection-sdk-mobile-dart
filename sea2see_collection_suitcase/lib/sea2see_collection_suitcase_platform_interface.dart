@@ -24,10 +24,6 @@ abstract class Sea2seeCollectionSuitcasePlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<String?> getPlatformVersion() {
-    throw UnimplementedError('platformVersion() has not been implemented.');
-  }
-
   Future<bool?> configurePower(int power) {
     throw UnimplementedError('configurePower() has not been implemented.');
   }
@@ -40,7 +36,7 @@ abstract class Sea2seeCollectionSuitcasePlatform extends PlatformInterface {
     throw UnimplementedError('disconnect() has not been implemented.');
   }
 
-  Stream<String> get epcStream => throw UnimplementedError();
+  Stream<String> get epcStream => throw UnimplementedError('epcStream has not been implemented.');
 
   Future<bool?> startInventory() {
     throw UnimplementedError('startInventory() has not been implemented.');

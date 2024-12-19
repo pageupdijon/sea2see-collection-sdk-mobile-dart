@@ -11,19 +11,6 @@ class MethodChannelSea2seeCollectionSuitcase
   final methodChannel = const MethodChannel('sea2see_collection_suitcase');
 
   @override
-  Future<String?> getPlatformVersion() async {
-    final version =
-        await methodChannel.invokeMethod<String>('getPlatformVersion');
-    return version;
-  }
-
-  @override
-  Future<bool?> configurePower(int power) async {
-    final configured = await methodChannel.invokeMethod<bool>('configurePower');
-    return configured;
-  }
-
-  @override
   Future<bool?> connect(String connectionType) {
     final connected = methodChannel.invokeMethod<bool>('connect');
     return connected;
@@ -36,7 +23,10 @@ class MethodChannelSea2seeCollectionSuitcase
   }
 
   @override
-  Stream<String> get epcStream => throw UnimplementedError();
+  Future<bool?> configurePower(int power) async {
+    final configured = await methodChannel.invokeMethod<bool>('configurePower');
+    return configured;
+  }
 
   @override
   Future<bool?> startInventory() {
@@ -48,5 +38,11 @@ class MethodChannelSea2seeCollectionSuitcase
   Future<bool?> stopInventory() {
     final stopped = methodChannel.invokeMethod<bool>('stopInventory');
     return stopped;
+  }
+
+  @override
+  Stream<String> get epcStream {
+    const eventChannel = EventChannel('sea2see_collection_suitcase/epcStream');
+    return eventChannel.receiveBroadcastStream().cast<String>();
   }
 }
