@@ -189,10 +189,11 @@ packages:
   sea2see_collection_core:
     dependency: transitive
     description:
-      path: "../../sea2see_collection_core"
-      relative: true
-    source: path
-    version: "0.0.1"
+      name: sea2see_collection_core
+      sha256: "67ceed3a96492cbc9ebce2ca107301f9925e8b723333489067c494ec580167d4"
+      url: "https://pageup.jfrog.io/artifactory/api/pub/flutter-local/"
+    source: hosted
+    version: "0.1.0"
   sea2see_collection_suitcase:
     dependency: "direct main"
     description:

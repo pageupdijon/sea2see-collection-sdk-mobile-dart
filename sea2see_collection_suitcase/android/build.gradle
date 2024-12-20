@@ -18,6 +18,21 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+
+        maven {
+            url = uri("https://pageup.jfrog.io/pageup/libs-snapshot-local")
+            credentials {
+                username = "tbernard"
+                password = "G5N9Hi#JM&!b6!N@"
+            }
+        }
+        maven {
+            url = uri("https://pageup.jfrog.io/pageup/libs-release-local")
+            credentials {
+                username = "tbernard"
+                password = "G5N9Hi#JM&!b6!N@"
+            }
+        }
     }
 }
 
