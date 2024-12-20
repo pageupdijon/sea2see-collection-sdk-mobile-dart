@@ -1,7 +1,7 @@
 name: sea2see_collection_qr_core
 description: "A new Flutter package project."
-version: 0.0.1
-publish_to: none
+publish_to: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
+version: 0.1.0
 
 environment:
   sdk: ^3.5.1

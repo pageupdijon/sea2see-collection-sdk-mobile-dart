@@ -12,10 +12,8 @@ dependencies:
     sdk: flutter
   plugin_platform_interface: ^2.0.2
   sea2see_collection_qr_core:
-    git:
-      url: https://github.com/pageupdijon/sea2see-collection-sdk-mobile-dart
-      path: sea2see_collection_qr_core
-      ref: main
+    hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
+    version: 0.1.0
 
 dev_dependencies:
   flutter_test:
