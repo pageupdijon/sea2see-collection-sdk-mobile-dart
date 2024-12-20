@@ -35,7 +35,7 @@ class _MyAppState extends State<MyApp> {
   }
 
   Future<void> configurePower() async {
-    bool? success = await _sea2seeCollectionSuitcasePlugin.configurePower(5);
+    bool? success = await _sea2seeCollectionSuitcasePlugin.configurePower(20);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content:
           Text(success == true ? 'Power configured' : 'Configuration failed'),

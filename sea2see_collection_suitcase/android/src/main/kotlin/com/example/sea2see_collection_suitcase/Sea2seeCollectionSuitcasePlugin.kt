@@ -4,6 +4,8 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.pageup.bb.module.serialcomms.BBCommandHandler
 import com.pageup.bb.module.serialcomms.BBDefaultComm
@@ -13,7 +15,6 @@ import com.pageup.bb.uhfbox.commands.BBUHFReaderGotTagsCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderSetPowerCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderStartCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderStopCommand
-
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.EventChannel.StreamHandler
@@ -26,6 +27,7 @@ import java.io.OutputStream
 import java.util.Properties
 import java.util.UUID
 
+
 /** Sea2seeCollectionSuitcasePlugin */
 class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamHandler {
     /// The MethodChannel that will the communication between Flutter and native Android
@@ -35,6 +37,7 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
     private lateinit var methodChannel : MethodChannel
     private lateinit var eventChannel : EventChannel
     private var eventSink: EventChannel.EventSink? = null
+    private val uiThreadHandler: Handler = Handler(Looper.getMainLooper())
 
     private lateinit var context: Context
     private lateinit var socket: BluetoothSocket
@@ -74,7 +77,7 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
             if (p0 is BBUHFReaderGotTagsCommand) {
                 val tag = p0.tags.firstOrNull()
                 Log.i("inventoryCommandHolder", "Tag: ${tag?.firstOrNull()}")
-                eventSink?.success(tag?.firstOrNull())
+                uiThreadHandler.post { eventSink?.success(tag?.firstOrNull()) }
             }
         }
 
