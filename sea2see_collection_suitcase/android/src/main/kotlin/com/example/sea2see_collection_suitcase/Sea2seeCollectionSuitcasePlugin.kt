@@ -5,24 +5,16 @@ import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.util.Log
-import androidx.annotation.NonNull
 import com.pageup.bb.module.serialcomms.BBCommandHandler
 import com.pageup.bb.module.serialcomms.BBDefaultComm
-import com.pageup.bb.module.serialcomms.BBResponseHandler
 import com.pageup.bb.module.serialcomms.command.BBCommand
-import com.pageup.bb.module.serialcomms.command.BBResponse
 import com.pageup.bb.module.serialcomms.command.CommandFactory
-import com.pageup.bb.module.serialcomms.command.ResponseFactory
 import com.pageup.bb.uhfbox.commands.BBUHFReaderGotTagsCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderSetPowerCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderStartCommand
 import com.pageup.bb.uhfbox.commands.BBUHFReaderStopCommand
-import com.pageup.bb.uhfbox.commands.BBUHFReaderVersionCommand
-import com.pageup.bb.uhfbox.commands.BBUHFReaderVersionResponse
 
 import io.flutter.embedding.engine.plugins.FlutterPlugin
-import io.flutter.embedding.engine.plugins.activity.ActivityAware
-import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.EventChannel.StreamHandler
 import io.flutter.plugin.common.MethodCall
@@ -40,7 +32,8 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
     ///
     /// This local reference serves to register the plugin with the Flutter Engine and unregister it
     /// when the Flutter Engine is detached from the Activity
-    private lateinit var channel : MethodChannel
+    private lateinit var methodChannel : MethodChannel
+    private lateinit var eventChannel : EventChannel
     private var eventSink: EventChannel.EventSink? = null
 
     private lateinit var context: Context
@@ -56,10 +49,15 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
 
 
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-        channel = MethodChannel(flutterPluginBinding.binaryMessenger, "sea2see_collection_suitcase")
-        channel.setMethodCallHandler(this)
-
         context = flutterPluginBinding.applicationContext
+
+        methodChannel = MethodChannel(flutterPluginBinding.binaryMessenger, "sea2see_collection_suitcase")
+        methodChannel.setMethodCallHandler(this)
+
+
+        eventChannel = EventChannel(flutterPluginBinding.binaryMessenger, "sea2see_collection_suitcase_stream")
+        eventChannel.setStreamHandler(this)
+
 
         // Used command and responses must be registered here
 //        CommandFactory.addCommand(BBUHFReaderVersionCommand::class.java)
@@ -75,6 +73,7 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
             Log.d("inventoryCommandHolder", "gotCommand, $p0")
             if (p0 is BBUHFReaderGotTagsCommand) {
                 val tag = p0.tags.firstOrNull()
+                Log.i("inventoryCommandHolder", "Tag: ${tag?.firstOrNull()}")
                 eventSink?.success(tag?.firstOrNull())
             }
         }
@@ -140,12 +139,13 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
         }
         catch (e : Exception){
             Log.e("onMethodCall", e.message ?: "")
-            result.error("-1", e.message ?: "error", e.stackTrace)
+            result.error("-1", e.message ?: "error", null)
         }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        channel.setMethodCallHandler(null)
+        methodChannel.setMethodCallHandler(null)
+        eventChannel.setStreamHandler(null)
     }
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {

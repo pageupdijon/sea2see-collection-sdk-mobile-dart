@@ -9,10 +9,12 @@ class MethodChannelSea2seeCollectionSuitcase
   /// The method channel used to interact with the native platform.
   @visibleForTesting
   final methodChannel = const MethodChannel('sea2see_collection_suitcase');
+  final eventChannel = const EventChannel('sea2see_collection_suitcase_stream');
 
   @override
   Future<bool?> connect(String connectionType) {
-    final connected = methodChannel.invokeMethod<bool>('connect');
+    final connected = methodChannel
+        .invokeMethod<bool>('connect', {"macAddress": connectionType});
     return connected;
   }
 
@@ -41,8 +43,6 @@ class MethodChannelSea2seeCollectionSuitcase
   }
 
   @override
-  Stream<String> get epcStream {
-    const eventChannel = EventChannel('sea2see_collection_suitcase/epcStream');
-    return eventChannel.receiveBroadcastStream().cast<String>();
-  }
+  Stream<String> get epcStream =>
+      eventChannel.receiveBroadcastStream().cast<String>();
 }
