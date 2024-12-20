@@ -1,5 +1,6 @@
 name: sea2see_collection_qr_zebra
 description: "A new Flutter plugin project."
+publish_to: none
 version: 0.0.1
 
 environment:
@@ -10,6 +11,11 @@ dependencies:
   flutter:
     sdk: flutter
   plugin_platform_interface: ^2.0.2
+  sea2see_collection_qr_core:
+    git:
+      url: https://github.com/pageupdijon/sea2see-collection-sdk-mobile-dart
+      path: sea2see_collection_qr_core
+      ref: main
 
 dev_dependencies:
   flutter_test:

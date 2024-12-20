@@ -13,12 +13,19 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String _qrCode = 'Unknown';
-  final _sea2seeCollectionQrCommonPlugin = Sea2seeCollectionQrCommon();
+  final _sea2seeCollectionQrZebraPlugin = Sea2seeCollectionQrCommon();
+  String lastTag = 'No tag read';
+  List<String> tagHistory = [];
 
   @override
   void initState() {
     super.initState();
+    _sea2seeCollectionQrZebraPlugin.barcodeStream.listen((tag) {
+      setState(() {
+        lastTag = tag;
+        tagHistory.add(tag);
+      });
+    });
   }
 
   @override
@@ -29,16 +36,7 @@ class _MyAppState extends State<MyApp> {
           title: const Text('Plugin example app'),
         ),
         body: Center(
-          child: ElevatedButton(
-            onPressed: () async {
-              final result =
-                  await _sea2seeCollectionQrCommonPlugin.scanQrCode();
-              setState(() {
-                _qrCode = result ?? 'Unknown';
-              });
-            },
-            child: Text(_qrCode),
-          ),
+          child: Text('Last tag : $lastTag\n'),
         ),
       ),
     );

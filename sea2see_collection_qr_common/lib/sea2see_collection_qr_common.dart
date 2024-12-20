@@ -1,12 +1,12 @@
-import 'sea2see_collection_qr_common_platform_interface.dart';
+import 'package:sea2see_collection_qr_common/sea2see_collection_qr_common_method_channel.dart';
+import 'package:sea2see_collection_qr_core/lib.dart';
 
-class Sea2seeCollectionQrCommon {
-  Future<String?> scanQrCode() async {
-    final result =
-        await Sea2seeCollectionQrCommonPlatform.instance.scanQrCode();
-    if (result == 'Canceled') {
-      throw Exception('Reading canceled');
-    }
-    return result;
-  }
+class Sea2seeCollectionQrCommon extends Sea2seeCollectionQrCorePlatform {
+  @override
+  Future<bool?> scanQrCode() =>
+      MethodChannelSea2seeCollectionQrCommon.instance.scanQrCode();
+
+  @override
+  Stream<String> get barcodeStream =>
+      MethodChannelSea2seeCollectionQrCommon.instance.barcodeStream;
 }

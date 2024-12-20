@@ -1,6 +1,12 @@
-import 'package:sea2see_collection_qr_zebra/sea2see_collection_qr_zebra_platform_interface.dart';
+import 'package:sea2see_collection_qr_core/lib.dart';
+import 'package:sea2see_collection_qr_zebra/sea2see_collection_qr_zebra_method_channel.dart';
 
-class Sea2seeCollectionQrZebra {
+class Sea2seeCollectionQrZebra extends Sea2seeCollectionQrCorePlatform {
+  @override
+  Future<bool?> scanQrCode() =>
+      MethodChannelSea2seeCollectionQrZebra.instance.scanQrCode();
+
+  @override
   Stream<String> get barcodeStream =>
-      Sea2seeCollectionQrZebraPlatform.instance.barcodeStream;
+      MethodChannelSea2seeCollectionQrZebra.instance.barcodeStream;
 }

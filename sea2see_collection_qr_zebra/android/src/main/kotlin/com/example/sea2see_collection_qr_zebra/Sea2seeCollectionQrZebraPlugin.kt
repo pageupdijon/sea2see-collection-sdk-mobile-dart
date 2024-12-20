@@ -4,21 +4,21 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.os.Bundle
-import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
-import androidx.core.content.ContextCompat.registerReceiver
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.EventChannel.StreamHandler
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 
 /** Sea2seeCollectionQrZebraPlugin */
-class Sea2seeCollectionQrZebraPlugin : FlutterPlugin, StreamHandler {
+class Sea2seeCollectionQrZebraPlugin : FlutterPlugin, StreamHandler,
+    MethodCallHandler {
     /// The MethodChannel that will the communication between Flutter and native Android
     ///
     /// This local reference serves to register the plugin with the Flutter Engine and unregister it
@@ -51,6 +51,8 @@ class Sea2seeCollectionQrZebraPlugin : FlutterPlugin, StreamHandler {
         }
     }
 
+    private var isScannerEnabled = false;
+
     override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
         try {
             channel =
@@ -71,6 +73,23 @@ class Sea2seeCollectionQrZebraPlugin : FlutterPlugin, StreamHandler {
             )
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "scanQrCode") {
+            val dwIntent = Intent()
+            dwIntent.setAction("com.symbol.datawedge.api.ACTION")
+            if (isScannerEnabled) {
+                dwIntent.putExtra("com.symbol.datawedge.api.SCANNER_INPUT_PLUGIN", "DISABLE_PLUGIN")
+            } else {
+                dwIntent.putExtra("com.symbol.datawedge.api.SCANNER_INPUT_PLUGIN", "ENABLE_PLUGIN")
+            }
+            context.sendBroadcast(dwIntent)
+            isScannerEnabled = !isScannerEnabled
+            result.success(isScannerEnabled)
+        } else {
+            result.notImplemented()
         }
     }
 
@@ -125,6 +144,7 @@ class Sea2seeCollectionQrZebraPlugin : FlutterPlugin, StreamHandler {
             i.putExtra(
                 "COMMAND_IDENTIFIER", "CREATE_PROFILE"
             )
+            i.putExtra("com.symbol.datawedge.api.SCANNER_INPUT_PLUGIN", "DISABLE_PLUGIN")
             context.sendBroadcast(i)
         } catch (e: Exception) {
             e.printStackTrace()

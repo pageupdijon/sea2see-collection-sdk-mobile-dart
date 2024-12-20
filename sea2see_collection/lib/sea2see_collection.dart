@@ -3,6 +3,7 @@ library sea2see_collection;
 import 'package:sea2see_collection/src/models/models.dart';
 import 'package:sea2see_collection_core/lib.dart';
 import 'package:sea2see_collection_qr_common/sea2see_collection_qr_common.dart';
+import 'package:sea2see_collection_qr_core/lib.dart';
 import 'package:sea2see_collection_qr_zebra/sea2see_collection_qr_zebra.dart';
 import 'package:sea2see_collection_zebra/lib.dart';
 import 'package:sea2see_transmission/sea2see_transmission.dart';
@@ -13,7 +14,8 @@ base class Sea2seeCollectionClient {
 
   final Sea2seeTransmissionClient _transmissionClient;
   Sea2seeCollectionCorePlatform? _sea2seeRfidCollectionClient;
-  dynamic _sea2seeQrCollectionClient;
+  Sea2seeCollectionQrCorePlatform? _sea2seeQrCollectionClient;
+  QrTypeEnum? _currentQrType;
 
   // Singleton constructor
   factory Sea2seeCollectionClient() {
@@ -80,11 +82,14 @@ base class Sea2seeCollectionClient {
         default:
           _sea2seeQrCollectionClient = null;
       }
+      _currentQrType = qrType;
       return true;
     } catch (e) {
       return false;
     }
   }
+
+  QrTypeEnum? get currentQrType => _currentQrType;
 
 // #region Authentication methods
   Future<bool> signIn(String username, String password) async {
@@ -98,40 +103,20 @@ base class Sea2seeCollectionClient {
 
 // #region Distribution
 
-  Future<DistributionDown> getDistributionWithoutCollection(
-      String batch) async {
-    try {
-      return await _transmissionClient.getDistributions(batch);
-    } catch (e) {
-      throw Exception('No data found');
+  Stream<String> get barcodeStream => _sea2seeQrCollectionClient!.barcodeStream;
+
+  Future<bool?> scanQr() async {
+    if (_sea2seeQrCollectionClient == null) {
+      throw Exception("Qr Client isn't initialized");
     }
+    return _sea2seeQrCollectionClient!.scanQrCode();
   }
 
-  Future<DistributionDown> getDistribution() async {
+  Future<DistributionDown> getDistribution(String barcode) async {
     if (_sea2seeQrCollectionClient != null) {
-      return _getDistributionCode();
+      return await _transmissionClient.getDistributions(barcode);
     } else if (_sea2seeRfidCollectionClient != null) {
       return _getDistributionRfid();
-    } else {
-      throw Exception('No barcode scanner found');
-    }
-  }
-
-  Future<DistributionDown> _getDistributionCode() async {
-    if (_sea2seeQrCollectionClient is Sea2seeCollectionQrZebra) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrZebra)
-              .barcodeStream
-              .first;
-      return await _transmissionClient.getDistributions(result);
-    } else if (_sea2seeQrCollectionClient is Sea2seeCollectionQrCommon) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrCommon)
-              .scanQrCode();
-      if (result == null) {
-        throw Exception('Scan canceled');
-      }
-      return await _transmissionClient.getDistributions(result);
     } else {
       throw Exception('No barcode scanner found');
     }
@@ -157,17 +142,10 @@ base class Sea2seeCollectionClient {
 // #endregion
 
 // #region Packaging
-  Future<PackagingDown> getPackagingWithoutCollection(String batch) async {
-    try {
-      return await _transmissionClient.getPackaging(batch);
-    } catch (e) {
-      throw Exception('No data found');
-    }
-  }
 
-  Future<PackagingDown> getPackaging() async {
+  Future<PackagingDown> getPackaging(String barcode) async {
     if (_sea2seeQrCollectionClient != null) {
-      return _getPackagingCode();
+      return await _transmissionClient.getPackaging(barcode);
     } else if (_sea2seeRfidCollectionClient != null) {
       return _getPackagingRfid();
     } else {
@@ -175,46 +153,17 @@ base class Sea2seeCollectionClient {
     }
   }
 
-  Future<PackagingDown> _getPackagingCode() async {
-    if (_sea2seeQrCollectionClient is Sea2seeCollectionQrZebra) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrZebra)
-              .barcodeStream
-              .first;
-      if (result.isEmpty) {
-        throw Exception('No barcode data found');
-      }
-      return await _transmissionClient.getPackaging(result);
-    } else if (_sea2seeQrCollectionClient is Sea2seeCollectionQrCommon) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrCommon)
-              .scanQrCode();
-      if (result == null) {
-        throw Exception('Scan canceled');
-      }
-      return await _transmissionClient.getPackaging(result);
-    } else {
-      throw Exception('No barcode scanner found');
-    }
-  }
-
   Future<PackagingDown> _getPackagingRfid() async {
-    if (_sea2seeQrCollectionClient is Sea2seeCollectionQrZebra) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrZebra)
-              .barcodeStream
-              .first;
-      return await _transmissionClient.getPackaging(result);
-    } else if (_sea2seeQrCollectionClient is Sea2seeCollectionQrCommon) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrCommon)
-              .scanQrCode();
+    try {
+      _sea2seeRfidCollectionClient?.startInventory();
+      final result = await _sea2seeRfidCollectionClient?.epcStream.first;
       if (result == null) {
-        throw Exception('Scan canceled');
+        throw Exception('No RFID data found');
       }
+      _sea2seeRfidCollectionClient?.stopInventory();
       return await _transmissionClient.getPackaging(result);
-    } else {
-      throw Exception('No barcode scanner found');
+    } catch (e) {
+      throw Exception('No RFID data found');
     }
   }
 
@@ -225,17 +174,9 @@ base class Sea2seeCollectionClient {
 
 // #region Retail
 
-  Future<RetailDown> getRetailWithoutCollection(String batch) async {
-    try {
-      return await _transmissionClient.getRetail(batch);
-    } catch (e) {
-      throw Exception('No data found');
-    }
-  }
-
-  Future<RetailDown> getRetail() async {
+  Future<RetailDown> getRetail(String barcode) async {
     if (_sea2seeQrCollectionClient != null) {
-      return _getRetailCode();
+      return await _transmissionClient.getRetail(barcode);
     } else if (_sea2seeRfidCollectionClient != null) {
       return _getRetailRfid();
     } else {
@@ -243,44 +184,17 @@ base class Sea2seeCollectionClient {
     }
   }
 
-  Future<RetailDown> _getRetailCode() async {
-    if (_sea2seeQrCollectionClient is Sea2seeCollectionQrZebra) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrZebra)
-              .barcodeStream
-              .first;
-      return await _transmissionClient.getRetail(result);
-    } else if (_sea2seeQrCollectionClient is Sea2seeCollectionQrCommon) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrCommon)
-              .scanQrCode();
-      if (result == null) {
-        throw Exception('Scan canceled');
-      }
-      return await _transmissionClient.getRetail(result);
-    } else {
-      throw Exception('No barcode scanner found');
-    }
-  }
-
   Future<RetailDown> _getRetailRfid() async {
-    if (_sea2seeQrCollectionClient is Sea2seeCollectionQrZebra) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrZebra)
-              .barcodeStream
-              .first;
-      return await _transmissionClient.getRetail(result);
-    } else if (_sea2seeQrCollectionClient is Sea2seeCollectionQrCommon) {
-      final result =
-          await (_sea2seeQrCollectionClient as Sea2seeCollectionQrCommon)
-              .scanQrCode();
-
+    try {
+      _sea2seeRfidCollectionClient?.startInventory();
+      final result = await _sea2seeRfidCollectionClient?.epcStream.first;
       if (result == null) {
-        throw Exception('Scan canceled');
+        throw Exception('No RFID data found');
       }
+      _sea2seeRfidCollectionClient?.stopInventory();
       return await _transmissionClient.getRetail(result);
-    } else {
-      throw Exception('No barcode scanner found');
+    } catch (e) {
+      throw Exception('No RFID data found');
     }
   }
 

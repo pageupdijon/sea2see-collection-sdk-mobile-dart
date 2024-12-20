@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:sea2see_collection_qr_zebra/sea2see_collection_qr_zebra.dart';
 
 void main() {
