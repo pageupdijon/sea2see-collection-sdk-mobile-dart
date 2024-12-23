@@ -26,7 +26,8 @@ class MethodChannelSea2seeCollectionSuitcase
 
   @override
   Future<bool?> configurePower(int power) async {
-    final configured = await methodChannel.invokeMethod<bool>('configurePower');
+    final configured = await methodChannel
+        .invokeMethod<bool>('configurePower', {"power": power});
     return configured;
   }
 

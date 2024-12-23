@@ -4,8 +4,6 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothSocket
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import com.pageup.bb.module.serialcomms.BBCommandHandler
 import com.pageup.bb.module.serialcomms.BBDefaultComm
@@ -22,11 +20,13 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.MethodChannel.MethodCallHandler
 import io.flutter.plugin.common.MethodChannel.Result
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.Properties
 import java.util.UUID
-
 
 /** Sea2seeCollectionSuitcasePlugin */
 class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamHandler {
@@ -37,7 +37,7 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
     private lateinit var methodChannel : MethodChannel
     private lateinit var eventChannel : EventChannel
     private var eventSink: EventChannel.EventSink? = null
-    private val uiThreadHandler: Handler = Handler(Looper.getMainLooper())
+    private val mainDispatcher = CoroutineScope(Dispatchers.Main)
 
     private lateinit var context: Context
     private lateinit var socket: BluetoothSocket
@@ -61,7 +61,6 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
         eventChannel = EventChannel(flutterPluginBinding.binaryMessenger, "sea2see_collection_suitcase_stream")
         eventChannel.setStreamHandler(this)
 
-
         // Used command and responses must be registered here
 //        CommandFactory.addCommand(BBUHFReaderVersionCommand::class.java)
         CommandFactory.addCommand(BBUHFReaderSetPowerCommand::class.java)
@@ -75,9 +74,10 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
         override fun gotCommand(p0: BBCommand?) {
             Log.d("inventoryCommandHolder", "gotCommand, $p0")
             if (p0 is BBUHFReaderGotTagsCommand) {
-                val tag = p0.tags.firstOrNull()
-                Log.i("inventoryCommandHolder", "Tag: ${tag?.firstOrNull()}")
-                uiThreadHandler.post { eventSink?.success(tag?.firstOrNull()) }
+                p0.tags.map {
+                    Log.i("inventoryCommandHolder", "Tag: ${it.firstOrNull()}")
+                    it.firstOrNull()?.let { mainDispatcher.launch { eventSink?.success(it) } }
+                }
             }
         }
 
@@ -89,51 +89,25 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
             when (call.method) {
                 "connect" -> {
                     val macAddress = call.argument<String>("macAddress") ?: throw NullPointerException("Mac address not found")
-                    Log.i("onMethodCall", "Start connecting to device $macAddress")
-                    val device = bluetoothAdapter?.getRemoteDevice(macAddress) ?: throw NullPointerException("Device not found")
-
-                    val uuid: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
-                    socket = device.createRfcommSocketToServiceRecord(uuid)
-
-                    inputStream = socket.inputStream
-                    outputStream = socket.outputStream
-
-                    socket.connect()
-                    val properties = Properties()
-                    properties["bb.session.secured"] = "false"
-                    communicator = BBDefaultComm(properties, inputStream, outputStream)
-
-
-                    // Must return a bool
+                    val response = connect(macAddress)
+                    result.success(response)
                 }
                 "disconnect" -> {
-                    communicator?.disconnect()
-                    socket.inputStream?.close()
-                    socket.outputStream?.close()
-                    socket.close()
-
-                    // Must return a bool
+                    val response = disconnect()
+                    result.success(response)
                 }
                 "configurePower" -> {
                     val power = call.argument<Int>("power") ?: throw NullPointerException("Power not found")
-                    val command = BBUHFReaderSetPowerCommand()
-                    command.power = power.toDouble()
-                    communicator?.sendCommand(command)
-
-                    // Must return a bool
+                    val response = configurePower(power)
+                    result.success(response)
                 }
                 "startInventory" -> {
-                    communicator?.setCommandHandler(inventoryCommandHolder)
-                    communicator?.sendCommand(BBUHFReaderStartCommand())
-
-
-                    // Must return a bool
+                    val response = startInventory()
+                    result.success(response)
                 }
                 "stopInventory" -> {
-                    communicator?.sendCommand(BBUHFReaderStopCommand())
-
-
-                    // Must return a bool
+                    val response = stopInventory()
+                    result.success(response)
                 }
                 else -> {
                     result.notImplemented()
@@ -157,5 +131,80 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
 
     override fun onCancel(arguments: Any?) {
         eventSink = null
+    }
+
+    private fun disconnect() : Boolean{
+        try {
+            communicator?.disconnect()
+            socket.inputStream?.close()
+            socket.outputStream?.close()
+            socket.close()
+
+            return true
+        }
+        catch (e : Exception){
+            Log.e("disconnect", e.message ?: "")
+            return false
+        }
+    }
+
+    private fun configurePower(power : Int) : Boolean {
+        try {
+            val command = BBUHFReaderSetPowerCommand()
+            command.power = power.toDouble()
+            communicator?.sendCommand(command)
+            return true
+        }
+        catch (e : Exception){
+            Log.e("configurePower", e.message ?: "")
+            return false
+        }
+    }
+
+    private fun connect(macAddress : String) : Boolean {
+        try {
+            Log.i("onMethodCall", "Start connecting to device $macAddress")
+            val device = bluetoothAdapter?.getRemoteDevice(macAddress) ?: throw NullPointerException("Device not found")
+
+            val uuid: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+            socket = device.createRfcommSocketToServiceRecord(uuid)
+
+            inputStream = socket.inputStream
+            outputStream = socket.outputStream
+
+            socket.connect()
+            val properties = Properties()
+            properties["bb.session.secured"] = "false"
+            communicator = BBDefaultComm(properties, inputStream, outputStream)
+
+            return true
+        }
+        catch (e : Exception){
+            Log.e("connect", e.message ?: "")
+            return false
+        }
+    }
+
+    private fun startInventory() : Boolean {
+        try {
+            communicator?.setCommandHandler(inventoryCommandHolder)
+            communicator?.sendCommand(BBUHFReaderStartCommand())
+            return true
+        }
+        catch (e : Exception){
+            Log.e("startInventory", e.message ?: "")
+            return false
+        }
+    }
+
+    private fun stopInventory() : Boolean {
+        try {
+            communicator?.sendCommand(BBUHFReaderStopCommand())
+            return true
+        }
+        catch (e : Exception){
+            Log.e("stopInventory", e.message ?: "")
+            return false
+        }
     }
 }

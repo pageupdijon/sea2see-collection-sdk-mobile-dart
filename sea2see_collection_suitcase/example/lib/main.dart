@@ -1,3 +1,5 @@
+import 'dart:ffi';
+
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -17,8 +19,7 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   final _sea2seeCollectionSuitcasePlugin = Sea2seeCollectionSuitcase();
-  String _platformVersion = 'Unknown';
-  String _connectionStatus = 'Disconnected';
+  bool _isConnected = false;
   String _inventoryStatus = 'Stopped';
   List<String> _epcTags = [];
   StreamSubscription<String>? _epcSubscription;
@@ -48,7 +49,7 @@ class _MyAppState extends State<MyApp> {
     bool? success =
         await _sea2seeCollectionSuitcasePlugin.connect("68:27:19:FF:ED:EF");
     setState(() {
-      _connectionStatus = success == true ? 'Connected' : 'Failed to connect';
+      _isConnected = success == true;
     });
 
     // if (success == true) {
@@ -59,8 +60,7 @@ class _MyAppState extends State<MyApp> {
   Future<void> disconnect() async {
     bool? success = await _sea2seeCollectionSuitcasePlugin.disconnect();
     setState(() {
-      _connectionStatus =
-          success == true ? 'Disconnected' : 'Failed to disconnect';
+      _isConnected = success == false;
     });
   }
 
@@ -109,30 +109,28 @@ class _MyAppState extends State<MyApp> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Platform: $_platformVersion'),
-              const SizedBox(height: 8),
-              Text('Connection Status: $_connectionStatus'),
+              Text('Connected: $_isConnected'),
               const SizedBox(height: 8),
               Text('Inventory Status: $_inventoryStatus'),
               const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: configurePower,
-                child: const Text('Configure Power'),
-              ),
               ElevatedButton(
                 onPressed: connect,
                 child: const Text('Connect 68:27:19:FF:ED:EF'),
               ),
               ElevatedButton(
-                onPressed: disconnect,
+                onPressed: _isConnected ? configurePower : null,
+                child: const Text('Configure Power'),
+              ),
+              ElevatedButton(
+                onPressed: _isConnected ? disconnect : null,
                 child: const Text('Disconnect'),
               ),
               ElevatedButton(
-                onPressed: startInventory,
+                onPressed: _isConnected ? startInventory : null,
                 child: const Text('Start Inventory'),
               ),
               ElevatedButton(
-                onPressed: stopInventory,
+                onPressed: _isConnected ? stopInventory : null,
                 child: const Text('Stop Inventory'),
               ),
               const SizedBox(height: 16),
