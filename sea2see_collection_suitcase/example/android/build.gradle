@@ -3,18 +3,21 @@ allprojects {
         google()
         mavenCentral()
 
+        Properties properties = new Properties()
+        properties.load(project.rootProject.file('local.properties').newDataInputStream())
+
         maven {
-            url = uri("https://pageup.jfrog.io/pageup/libs-snapshot-local")
+            url = uri(properties.getProperty("jfrogUrl"))
             credentials {
-                username = "tbernard"
-                password = "G5N9Hi#JM&!b6!N@"
+                username = properties.getProperty("jfrogUsername")
+                password = properties.getProperty("jfrogPassword")
             }
         }
         maven {
-            url = uri("https://pageup.jfrog.io/pageup/libs-release-local")
+            url = uri(properties.getProperty("jfrogUrl"))
             credentials {
-                username = "tbernard"
-                password = "G5N9Hi#JM&!b6!N@"
+                username = properties.getProperty("jfrogUsername")
+                password = properties.getProperty("jfrogPassword")
             }
         }
     }

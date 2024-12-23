@@ -1,15 +1,10 @@
 # sea2see_collection_suitcase
 
-A new Flutter plugin project.
+## Build
 
-## Getting Started
-
-This project is a starting point for a Flutter
-[plug-in package](https://flutter.dev/to/develop-plugins),
-a specialized package that includes platform-specific implementation code for
-Android and/or iOS.
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
+Pour pouvoir build ce projet, il faut ajouter les credentials JFROG. Ces derniers doivent se trouver dans le fichier local.properties (example/android/local.properties) :
+```txt
+jfrogUrl=https://pageup.jfrog.io/pageup/libs-snapshot-local
+jfrogUsername=yourUsername
+jfrogPassword=yourPassword
+```
