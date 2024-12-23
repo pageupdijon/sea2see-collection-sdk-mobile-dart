@@ -30,8 +30,6 @@ pipeline {
                 echo $JFROG_FLUTTER_TOKEN | dart pub token add "https://pageup.jfrog.io/artifactory/api/pub/flutter-local"
                 set -x
                 dart pub token list
-                export PATH="$PATH":"$HOME/.pub-cache/bin"
-                dart pub global activate melos
 		        '''
             }
         }
@@ -45,6 +43,9 @@ pipeline {
 
             steps {
                 sh'''
+                    # Activate melos
+                    export PATH="$PATH":"$HOME/.pub-cache/bin"
+                    dart pub global activate melos
                     # Execute melos publish
                     melos run publish
                 '''
