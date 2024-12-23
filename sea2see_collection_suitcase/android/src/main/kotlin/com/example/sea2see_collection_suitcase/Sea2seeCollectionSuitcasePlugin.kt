@@ -63,14 +63,14 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
 
         // Used command and responses must be registered here
 //        CommandFactory.addCommand(BBUHFReaderVersionCommand::class.java)
-        CommandFactory.addCommand(BBUHFReaderSetPowerCommand::class.java)
+//        CommandFactory.addCommand(BBUHFReaderSetPowerCommand::class.java)
         CommandFactory.addCommand(BBUHFReaderGotTagsCommand::class.java)
 
 //        ResponseFactory.addResponse(BBUHFReaderVersionResponse::class.java)
     }
 
 
-    private val inventoryCommandHolder = object : BBCommandHandler {
+    private val inventoryCommandHandler = object : BBCommandHandler {
         override fun gotCommand(p0: BBCommand?) {
             Log.d("inventoryCommandHolder", "gotCommand, $p0")
             if (p0 is BBUHFReaderGotTagsCommand) {
@@ -187,7 +187,7 @@ class Sea2seeCollectionSuitcasePlugin: FlutterPlugin, MethodCallHandler, StreamH
 
     private fun startInventory() : Boolean {
         try {
-            communicator?.setCommandHandler(inventoryCommandHolder)
+            communicator?.setCommandHandler(inventoryCommandHandler)
             communicator?.sendCommand(BBUHFReaderStartCommand())
             return true
         }
