@@ -2,7 +2,9 @@ name: sea2see_collection_sdk
 
 packages:
   - packages/**
-
+ignore:
+  # e.g. ignore example apps
+  - "packages/**/example"
 scripts:
   check:publish:
     run: dart run scripts/check_repositories.dart https://pageup.jfrog.io/artifactory/api/pub/flutter-local
