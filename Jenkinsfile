@@ -22,8 +22,8 @@ pipeline {
 
     stages {
         stage('Init') {
-            loadEnv project: 'sea2see-collection-sdk-mobile-dart', platform: 'flutter'
             steps {
+                loadEnv project: 'sea2see-collection-sdk-mobile-dart', platform: 'flutter'
                 sh'''
                 # Set token for accessing Jfrog
                 set +x
