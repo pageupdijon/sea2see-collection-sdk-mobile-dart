@@ -1,0 +1,4 @@
+# melos_managed_dependency_overrides: sea2see_collection_core
+dependency_overrides:
+  sea2see_collection_core:
+    path: ../sea2see_collection_core

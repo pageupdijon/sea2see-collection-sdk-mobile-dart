@@ -20,10 +20,13 @@ dependencies:
   sea2see_collection_qr_zebra:
     hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
     version: ^0.1.0
-  sea2see_collection_zebra: 
+  sea2see_collection_zebra:
     hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
     version: ^0.1.0
   sea2see_collection_core:
+    hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
+    version: ^0.1.0
+  sea2see_collection_qr_core:
     hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
     version: ^0.1.0
 dev_dependencies:

@@ -1,0 +1,16 @@
+name: sea2see_collection_sdk
+
+packages:
+  - packages/**
+
+scripts:
+  check:publish:
+    run: dart run scripts/check_repositories.dart https://pageup.jfrog.io/artifactory/api/pub/flutter-local
+    description: Check if every packages contains the correct publish_to url
+
+  publish:jfrog:
+    exec: dart pub publish -f --skip-validation
+    description: Publish packages to jfrog
+  publish:
+    run: melos check:publish && melos publish:jfrog
+    description: Check publish_to url and publish packages to jfrog

@@ -1,0 +1,12 @@
+# melos_managed_dependency_overrides: sea2see_collection_core,sea2see_collection_qr_common,sea2see_collection_qr_core,sea2see_collection_qr_zebra,sea2see_collection_zebra
+dependency_overrides:
+  sea2see_collection_core:
+    path: ../sea2see_collection_core
+  sea2see_collection_qr_common:
+    path: ../sea2see_collection_qr_common
+  sea2see_collection_qr_core:
+    path: ../sea2see_collection_qr_core
+  sea2see_collection_qr_zebra:
+    path: ../sea2see_collection_qr_zebra
+  sea2see_collection_zebra:
+    path: ../sea2see_collection_zebra
