@@ -32,7 +32,6 @@ pipeline {
                 dart pub token list
                 export PATH="$PATH":"$HOME/.pub-cache/bin"
                 dart pub global activate melos
-                melos bootstrap
 		        '''
             }
         }
