@@ -1,6 +1,6 @@
 name: sea2see_collection_qr_zebra
 description: "A new Flutter plugin project."
-version: 0.1.0
+version: 0.1.1
 publish_to: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
 
 environment:

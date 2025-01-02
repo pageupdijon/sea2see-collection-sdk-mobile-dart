@@ -1,9 +1,10 @@
 import 'package:flutter/services.dart';
+import 'package:sea2see_collection_qr_common/sea2see_collection_qr_common.dart';
 import 'package:sea2see_collection_qr_core/lib.dart';
 
 /// An implementation of [Sea2seeCollectionQrCorePlatform] that uses method channels.
 class MethodChannelSea2seeCollectionQrCommon
-    extends Sea2seeCollectionQrCorePlatform {
+    implements Sea2seeCollectionQrCommon {
   static MethodChannelSea2seeCollectionQrCommon instance =
       MethodChannelSea2seeCollectionQrCommon();
   final eventChannel =
