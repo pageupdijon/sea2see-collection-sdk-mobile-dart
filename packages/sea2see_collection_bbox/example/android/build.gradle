@@ -7,14 +7,14 @@ allprojects {
         properties.load(project.rootProject.file('local.properties').newDataInputStream())
 
         maven {
-            url = uri(properties.getProperty("jfrogUrl"))
+            url = uri(properties.getProperty("jfrogReleaseUrl"))
             credentials {
                 username = properties.getProperty("jfrogUsername")
                 password = properties.getProperty("jfrogPassword")
             }
         }
         maven {
-            url = uri(properties.getProperty("jfrogUrl"))
+            url = uri(properties.getProperty("jfrogSnapshotUrl"))
             credentials {
                 username = properties.getProperty("jfrogUsername")
                 password = properties.getProperty("jfrogPassword")
