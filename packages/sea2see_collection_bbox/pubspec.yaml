@@ -1,6 +1,7 @@
 name: sea2see_collection_bbox
 description: "A new Flutter plugin project."
 version: 0.0.1
+publish_to: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
 homepage:
 
 environment:
