@@ -1,6 +1,7 @@
 library sea2see_collection;
 
 import 'package:sea2see_collection/src/models/models.dart';
+import 'package:sea2see_collection/src/models/rfid_connection_type_enum.dart';
 import 'package:sea2see_collection_core/lib.dart';
 import 'package:sea2see_collection_qr_common/sea2see_collection_qr_common.dart';
 import 'package:sea2see_collection_qr_core/lib.dart';
@@ -16,6 +17,7 @@ base class Sea2seeCollectionClient {
   Sea2seeCollectionCorePlatform? _sea2seeRfidCollectionClient;
   Sea2seeCollectionQrCorePlatform? _sea2seeQrCollectionClient;
   QrTypeEnum? _currentQrType;
+  bool _isRfidReaderConnected = false;
 
   // Singleton constructor
   factory Sea2seeCollectionClient() {
@@ -89,7 +91,50 @@ base class Sea2seeCollectionClient {
     }
   }
 
+  bool get isRfidReaderConnected => _isRfidReaderConnected;
   QrTypeEnum? get currentQrType => _currentQrType;
+  Stream<String> get barcodeStream => _sea2seeQrCollectionClient!.barcodeStream;
+  Stream<String> get rfidStream => _sea2seeRfidCollectionClient!.epcStream;
+
+  Future<bool> configureRfidPower(int power) async {
+    if (_sea2seeRfidCollectionClient == null) {
+      throw Exception("RFID Client isn't initialized");
+    } else {
+      return await _sea2seeRfidCollectionClient!.configurePower(power) ?? false;
+    }
+  }
+
+  Future<bool> connectRfid(RfidConnectionTypeEnum rfidType) async {
+    if (_sea2seeRfidCollectionClient == null) {
+      throw Exception("RFID Client isn't initialized");
+    } else {
+      final isConnectionSuccessful =
+          await _sea2seeRfidCollectionClient!.connect(rfidType.name) ?? false;
+      _isRfidReaderConnected = isConnectionSuccessful;
+      return isConnectionSuccessful;
+    }
+  }
+
+  Future<bool?> scanQr() async {
+    if (_sea2seeQrCollectionClient == null) {
+      throw Exception("Qr Client isn't initialized");
+    }
+    return _sea2seeQrCollectionClient!.scanQrCode();
+  }
+
+  Future<bool> startRfid() async {
+    if (_sea2seeRfidCollectionClient == null) {
+      throw Exception("Rfid Client isn't initialized");
+    }
+    return await _sea2seeRfidCollectionClient!.startInventory() ?? false;
+  }
+
+  Future<bool> stopRfid() async {
+    if (_sea2seeRfidCollectionClient == null) {
+      throw Exception("Rfid Client isn't initialized");
+    }
+    return await _sea2seeRfidCollectionClient!.stopInventory() ?? false;
+  }
 
 // #region Authentication methods
   Future<bool> signIn(String username, String password) async {
@@ -102,15 +147,6 @@ base class Sea2seeCollectionClient {
 // #endregion
 
 // #region Distribution
-
-  Stream<String> get barcodeStream => _sea2seeQrCollectionClient!.barcodeStream;
-
-  Future<bool?> scanQr() async {
-    if (_sea2seeQrCollectionClient == null) {
-      throw Exception("Qr Client isn't initialized");
-    }
-    return _sea2seeQrCollectionClient!.scanQrCode();
-  }
 
   Future<DistributionDown> getDistribution(String barcode) async {
     if (_sea2seeQrCollectionClient != null) {
@@ -165,6 +201,10 @@ base class Sea2seeCollectionClient {
     } catch (e) {
       throw Exception('No RFID data found');
     }
+  }
+
+  Future<String> postPackagings(List<Packaging> packagings) async {
+    return await _transmissionClient.postPackagings(packagings);
   }
 
   Future<String> postPackaging(Packaging packaging) async {
