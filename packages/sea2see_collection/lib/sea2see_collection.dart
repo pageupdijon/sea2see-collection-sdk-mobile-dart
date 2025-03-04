@@ -64,6 +64,7 @@ base class Sea2seeCollectionClient {
       default:
         _sea2seeQrCollectionClient = null;
     }
+    _currentQrType = qrType;
   }
 
   bool switchCollectionMode(QrTypeEnum? qrType, RfidTypeEnum? rfidType) {
@@ -285,5 +286,9 @@ base class Sea2seeCollectionClient {
 
   Future<String> postAuction(Auction auction) async {
     return await _transmissionClient.postAuction(auction);
+  }
+
+  Future<String> postPacking(Packing packing) async {
+    return await _transmissionClient.postPacking(packing);
   }
 }
