@@ -1,7 +1,7 @@
 library sea2see_collection;
 
 import 'package:sea2see_collection/src/models/models.dart';
-import 'package:sea2see_collection/src/models/rfid_connection_type_enum.dart';
+import 'package:sea2see_collection_bbox/sea2see_collection_bbox.dart';
 import 'package:sea2see_collection_core/lib.dart';
 import 'package:sea2see_collection_qr_common/sea2see_collection_qr_common.dart';
 import 'package:sea2see_collection_qr_core/lib.dart';
@@ -52,7 +52,9 @@ base class Sea2seeCollectionClient {
     );
     switch (rfidType) {
       case RfidTypeEnum.zebra:
-        _sea2seeRfidCollectionClient = Sea2seeCollectionZebra();
+        _sea2seeRfidCollectionClient = Sea2seeCollectionBbox();
+      // case RfidTypeEnum.zebra:
+      //   _sea2seeRfidCollectionClient = Sea2seeCollectionZebra();
       default:
         _sea2seeRfidCollectionClient = null;
     }

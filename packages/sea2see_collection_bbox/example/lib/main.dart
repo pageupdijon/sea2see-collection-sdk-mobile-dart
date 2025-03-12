@@ -1,8 +1,5 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'dart:async';
-
 import 'package:permission_handler/permission_handler.dart';
 import 'package:sea2see_collection_bbox/sea2see_collection_bbox.dart';
 

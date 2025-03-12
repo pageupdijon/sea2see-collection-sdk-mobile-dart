@@ -6,12 +6,15 @@ ignore:
   # e.g. ignore example apps
   - "packages/**/example"
 scripts:
+  pub_get:all:
+    exec: fvm dart pub get
+    description: Run `dart pub get` for all packages
   check:publish:
-    run: dart run scripts/check_repositories.dart https://pageup.jfrog.io/artifactory/api/pub/flutter-local
+    run: fvm dart run scripts/check_repositories.dart https://pageup.jfrog.io/artifactory/api/pub/flutter-local
     description: Check if every packages contains the correct publish_to url
 
   publish:jfrog:
-    exec: dart pub publish -f --skip-validation
+    exec: fvm flutter pub publish -f --skip-validation
     description: Publish packages to jfrog
   publish:
     run: melos check:publish && melos publish:jfrog
