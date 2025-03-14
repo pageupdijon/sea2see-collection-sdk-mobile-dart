@@ -10,8 +10,7 @@ import 'package:sea2see_collection_zebra/lib.dart';
 import 'package:sea2see_transmission/sea2see_transmission.dart';
 
 base class Sea2seeCollectionClient {
-  static final Sea2seeCollectionClient _instance =
-      Sea2seeCollectionClient._internal();
+  static final Sea2seeCollectionClient _instance = Sea2seeCollectionClient._internal();
 
   final Sea2seeTransmissionClient _transmissionClient;
   Sea2seeCollectionCorePlatform? _sea2seeRfidCollectionClient;
@@ -24,8 +23,7 @@ base class Sea2seeCollectionClient {
     return _instance;
   }
 
-  Sea2seeCollectionClient._internal()
-      : _transmissionClient = Sea2seeTransmissionClient();
+  Sea2seeCollectionClient._internal() : _transmissionClient = Sea2seeTransmissionClient();
 
   // Initialize the client with Cognito credentials
   Future<void> initialize({
@@ -39,8 +37,7 @@ base class Sea2seeCollectionClient {
     required QrTypeEnum? qrType,
     required RfidTypeEnum? rfidType,
   }) async {
-    assert((qrType != null || rfidType != null),
-        "Atleast one of the qrType or rfidType should be provided");
+    assert((qrType != null || rfidType != null), "Atleast one of the qrType or rfidType should be provided");
     _transmissionClient.initialize(
       poolId: poolId,
       clientId: clientId,
@@ -51,10 +48,10 @@ base class Sea2seeCollectionClient {
       stakeHolderUnit: stakeHolderUnit,
     );
     switch (rfidType) {
-      case RfidTypeEnum.zebra:
+      case RfidTypeEnum.uhf:
         _sea2seeRfidCollectionClient = Sea2seeCollectionBbox();
-      // case RfidTypeEnum.zebra:
-      //   _sea2seeRfidCollectionClient = Sea2seeCollectionZebra();
+      case RfidTypeEnum.zebra:
+        _sea2seeRfidCollectionClient = Sea2seeCollectionZebra();
       default:
         _sea2seeRfidCollectionClient = null;
     }
@@ -70,12 +67,13 @@ base class Sea2seeCollectionClient {
   }
 
   bool switchCollectionMode(QrTypeEnum? qrType, RfidTypeEnum? rfidType) {
-    assert(qrType != null && rfidType != null,
-        "Atleast one of the parameters should be not null");
+    assert(qrType != null && rfidType != null, "Atleast one of the parameters should be not null");
     try {
       switch (rfidType) {
         case RfidTypeEnum.zebra:
           _sea2seeRfidCollectionClient = Sea2seeCollectionZebra();
+        case RfidTypeEnum.uhf:
+          _sea2seeRfidCollectionClient = Sea2seeCollectionBbox();
         default:
           _sea2seeRfidCollectionClient = null;
       }
@@ -107,12 +105,18 @@ base class Sea2seeCollectionClient {
     }
   }
 
-  Future<bool> connectRfid(RfidConnectionTypeEnum rfidType) async {
+  Future<bool> connectRfid(RfidConnectionTypeEnum? rfidType, {String? macAddress}) async {
     if (_sea2seeRfidCollectionClient == null) {
       throw Exception("RFID Client isn't initialized");
     } else {
-      final isConnectionSuccessful =
-          await _sea2seeRfidCollectionClient!.connect(rfidType.name) ?? false;
+      bool isConnectionSuccessful = false;
+      if (rfidType != null && rfidType == RfidConnectionTypeEnum.BLUETOOTH) {
+        if (macAddress != null) {
+          isConnectionSuccessful = await _sea2seeRfidCollectionClient!.connect(macAddress) ?? false;
+        } else {
+          isConnectionSuccessful = await _sea2seeRfidCollectionClient!.connect(rfidType.name) ?? false;
+        }
+      }
       _isRfidReaderConnected = isConnectionSuccessful;
       return isConnectionSuccessful;
     }

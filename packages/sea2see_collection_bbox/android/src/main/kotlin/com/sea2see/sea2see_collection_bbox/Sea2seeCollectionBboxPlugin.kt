@@ -91,6 +91,7 @@ class Sea2seeCollectionBboxPlugin: FlutterPlugin, MethodCallHandler, StreamHandl
           when (call.method) {
               "connect" -> {
                   val macAddress = call.argument<String>("macAddress") ?: throw NullPointerException("Mac address not found")
+                  println("Mac address: $macAddress")
                   val response = connect(macAddress)
                   result.success(response)
               }

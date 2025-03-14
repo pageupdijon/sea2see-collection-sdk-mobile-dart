@@ -12,6 +12,7 @@ class MethodChannelSea2seeCollectionZebra
 
   @override
   Future<bool?> connect(String connectionType) async {
+    print("Nooooon");
     final bool? result = await methodChannel.invokeMethod<bool>(
       'connect',
       {'connectionType': connectionType},

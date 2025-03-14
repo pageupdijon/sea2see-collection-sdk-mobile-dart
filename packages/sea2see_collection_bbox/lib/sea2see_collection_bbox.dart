@@ -30,4 +30,8 @@ class Sea2seeCollectionBbox extends Sea2seeCollectionCorePlatform {
   Future<bool?> stopInventory() {
     return Sea2seeCollectionBboxPlatform.instance.stopInventory();
   }
+  
+  Future<bool?> isUhfConnected() {
+    return Sea2seeCollectionBboxPlatform.instance.isUhfConnected();
+  }
 }
