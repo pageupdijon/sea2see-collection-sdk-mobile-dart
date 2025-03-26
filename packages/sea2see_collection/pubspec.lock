@@ -230,9 +230,10 @@ packages:
   sea2see_collection_bbox:
     dependency: "direct main"
     description:
-      path: "../sea2see_collection_bbox"
-      relative: true
-    source: path
+      name: sea2see_collection_bbox
+      sha256: f1c060a1dc4efaa13d9002d84a5ca0cb3b04d6fa880312a7b3fc7cfbf29b2cab
+      url: "https://pageup.jfrog.io/artifactory/api/pub/flutter-local/"
+    source: hosted
     version: "0.0.9"
   sea2see_collection_core:
     dependency: "direct main"
@@ -272,10 +273,11 @@ packages:
   sea2see_transmission:
     dependency: "direct main"
     description:
-      path: "C:\\Users\\felix\\source\\repos\\s2s\\sea2see-transmission-sdk-mobile-dart\\src"
-      relative: false
-    source: path
-    version: "0.1.19"
+      name: sea2see_transmission
+      sha256: c9cd866cc1259827d70e42411fc95f9344be0e0f970f42ab3047c2ce68a7f128
+      url: "https://pageup.jfrog.io/artifactory/api/pub/flutter-local/"
+    source: hosted
+    version: "0.1.26"
   sky_engine:
     dependency: transitive
     description: flutter
