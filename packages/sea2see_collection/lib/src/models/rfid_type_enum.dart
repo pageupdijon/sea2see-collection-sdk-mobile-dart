@@ -1,3 +1,4 @@
 enum RfidTypeEnum {
   zebra,
+  uhf,
 }

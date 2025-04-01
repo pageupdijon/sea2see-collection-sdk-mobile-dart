@@ -46,4 +46,8 @@ abstract class Sea2seeCollectionBboxPlatform extends PlatformInterface {
   Future<bool?> stopInventory() {
     throw UnimplementedError('stopInventory() has not been implemented.');
   }
+
+  Future<bool?> isUhfConnected() {
+    throw UnimplementedError('isUhfConnected() has not been implemented.');
+  }
 }
