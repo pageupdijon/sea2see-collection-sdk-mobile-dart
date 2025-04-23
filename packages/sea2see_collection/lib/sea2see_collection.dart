@@ -17,6 +17,7 @@ base class Sea2seeCollectionClient {
   Sea2seeCollectionCorePlatform? _sea2seeRfidCollectionClient;
   Sea2seeCollectionQrCorePlatform? _sea2seeQrCollectionClient;
   QrTypeEnum? _currentQrType;
+  RfidTypeEnum? _currentRfidType;
   bool _isRfidReaderConnected = false;
 
   // Singleton constructor
@@ -26,6 +27,14 @@ base class Sea2seeCollectionClient {
 
   Sea2seeCollectionClient._internal()
       : _transmissionClient = Sea2seeTransmissionClient();
+
+  bool get isRfidEnabled => _sea2seeRfidCollectionClient != null;
+  bool get isQrEnabled => _sea2seeQrCollectionClient != null;
+  bool get isRfidReaderConnected => _isRfidReaderConnected;
+  RfidTypeEnum? get currentRfidType => _currentRfidType;
+  QrTypeEnum? get currentQrType => _currentQrType;
+  Stream<String> get barcodeStream => _sea2seeQrCollectionClient!.barcodeStream;
+  Stream<String> get rfidStream => _sea2seeRfidCollectionClient!.epcStream;
 
   // Initialize the client with Cognito credentials
   Future<void> initialize({
@@ -67,6 +76,7 @@ base class Sea2seeCollectionClient {
         _sea2seeQrCollectionClient = null;
     }
     _currentQrType = qrType;
+    _currentRfidType = rfidType;
   }
 
   bool switchCollectionMode(QrTypeEnum? qrType, RfidTypeEnum? rfidType) {
@@ -95,13 +105,6 @@ base class Sea2seeCollectionClient {
       return false;
     }
   }
-
-  bool get isRfidEnabled => _sea2seeRfidCollectionClient != null;
-  bool get isQrEnabled => _sea2seeQrCollectionClient != null;
-  bool get isRfidReaderConnected => _isRfidReaderConnected;
-  QrTypeEnum? get currentQrType => _currentQrType;
-  Stream<String> get barcodeStream => _sea2seeQrCollectionClient!.barcodeStream;
-  Stream<String> get rfidStream => _sea2seeRfidCollectionClient!.epcStream;
 
   Future<bool> configureRfidPower(int power) async {
     if (_sea2seeRfidCollectionClient == null) {
