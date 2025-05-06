@@ -20,11 +20,11 @@ scripts:
     run: melos check:publish && melos publish:jfrog
     description: Check publish_to url and publish packages to jfrog
   pub_get:all:
-    exec: flutter pub get
+    exec: fvm flutter pub get
     description: Run dart pub get for all packages
   clean:all:
     exec: fvm flutter clean
     description: Run flutter clean for all packages
   pub_upgrade:all:
-    exec: flutter pub upgrade
+    exec: fvm flutter pub upgrade
     description: Run dart pub upgrade for all packages

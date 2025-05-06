@@ -1,12 +1,11 @@
 name: sea2see_collection_core
 description: "A new Flutter package project."
-version: 0.1.0
+version: 0.1.1
 publish_to: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
 
-
 environment:
-  sdk: ^3.5.1
-  flutter: ">=1.17.0"
+  sdk: ^3.7.0
+  flutter: ^3.29.0
 
 dependencies:
   flutter:
