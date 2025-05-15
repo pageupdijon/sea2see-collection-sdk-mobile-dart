@@ -31,7 +31,7 @@ dependencies:
     version: ^0.1.0
   sea2see_collection_bbox:
     hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
-    version: ^0.0.11
+    version: ^0.0.12
 dev_dependencies:
   flutter_test:
     sdk: flutter
