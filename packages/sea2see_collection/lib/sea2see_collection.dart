@@ -346,4 +346,8 @@ base class Sea2seeCollectionClient {
   Future<String> postPacking(Packing packing) async {
     return await _transmissionClient.postPacking(packing);
   }
+  
+  Future<String> postFishAcquisition(FishAcquisition fishAcquisition) async {
+    return await _transmissionClient.postFishAcquisition(fishAcquisition);
+  }
 }
