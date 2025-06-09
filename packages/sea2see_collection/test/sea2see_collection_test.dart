@@ -5,13 +5,15 @@ import 'package:sea2see_collection/lib.dart';
 void main() {
   testWidgets('adds one to input values', (tester) async {
     Sea2seeCollectionClient().initialize(
-      poolId: 'poolId',
-      clientId: 'clientId',
-      retrieveServerAddress: 'https://retrieveServerAddress.com',
-      publishServerAddress: 'https://publishServerAddress.com',
-      channel: 'channel',
-      stakeHolderId: 'stakeHolderId',
-      stakeHolderUnit: 'stakeHolderUnit',
+      transmission: TransmissionModel(
+        poolId: "poolId",
+        clientId: "clientId",
+        retrieveServerAddress: "retrieveServerAddress",
+        publishServerAddress: "publishServerAddress",
+        channel: "channel",
+        stakeHolderId: "stakeHolderId",
+        stakeHolderUnit: "stakeHolderUnit",
+      ),
       qrType: QrTypeEnum.zebra,
       rfidType: RfidTypeEnum.zebra,
     );
