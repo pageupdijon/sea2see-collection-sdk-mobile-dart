@@ -1,6 +1,7 @@
 library sea2see_collection;
 
 import 'package:sea2see_collection/src/models/models.dart';
+import 'package:sea2see_collection/src/models/transmission_model.dart';
 import 'package:sea2see_collection_bbox/sea2see_collection_bbox.dart';
 import 'package:sea2see_collection_core/lib.dart';
 import 'package:sea2see_collection_qr_common/sea2see_collection_qr_common.dart';
@@ -26,7 +27,7 @@ base class Sea2seeCollectionClient {
   }
 
   Sea2seeCollectionClient._internal()
-      : _transmissionClient = Sea2seeTransmissionClient();
+    : _transmissionClient = Sea2seeTransmissionClient();
 
   bool get isRfidEnabled => _sea2seeRfidCollectionClient != null;
   bool get isQrEnabled => _sea2seeQrCollectionClient != null;
@@ -38,26 +39,22 @@ base class Sea2seeCollectionClient {
 
   // Initialize the client with Cognito credentials
   Future<void> initialize({
-    required String poolId,
-    required String clientId,
-    required String retrieveServerAddress,
-    required String publishServerAddress,
-    required String channel,
-    required String stakeHolderId,
-    required String stakeHolderUnit,
+    required TransmissionModel transmission,
     required QrTypeEnum? qrType,
     required RfidTypeEnum? rfidType,
   }) async {
-    assert((qrType != null || rfidType != null),
-        "Atleast one of the qrType or rfidType should be provided");
+    assert(
+      (qrType != null || rfidType != null),
+      "Atleast one of the qrType or rfidType should be provided",
+    );
     _transmissionClient.initialize(
-      poolId: poolId,
-      clientId: clientId,
-      retrieveServerAddress: retrieveServerAddress,
-      publishServerAddress: publishServerAddress,
-      channel: channel,
-      stakeHolderId: stakeHolderId,
-      stakeHolderUnit: stakeHolderUnit,
+      poolId: transmission.poolId,
+      clientId: transmission.clientId,
+      retrieveServerAddress: transmission.retrieveServerAddress,
+      publishServerAddress: transmission.publishServerAddress,
+      channel: transmission.channel,
+      stakeHolderId: transmission.stakeHolderId,
+      stakeHolderUnit: transmission.stakeHolderUnit,
     );
     switch (rfidType) {
       case RfidTypeEnum.uhf:
@@ -79,9 +76,25 @@ base class Sea2seeCollectionClient {
     _currentRfidType = rfidType;
   }
 
+  Future<void> switchTransmission({
+    required TransmissionModel transmission,
+  }) async {
+    _transmissionClient.initialize(
+      poolId: transmission.poolId,
+      clientId: transmission.clientId,
+      retrieveServerAddress: transmission.retrieveServerAddress,
+      publishServerAddress: transmission.publishServerAddress,
+      channel: transmission.channel,
+      stakeHolderId: transmission.stakeHolderId,
+      stakeHolderUnit: transmission.stakeHolderUnit,
+    );
+  }
+
   bool switchCollectionMode(QrTypeEnum? qrType, RfidTypeEnum? rfidType) {
-    assert(qrType != null && rfidType != null,
-        "Atleast one of the parameters should be not null");
+    assert(
+      qrType != null && rfidType != null,
+      "Atleast one of the parameters should be not null",
+    );
     try {
       switch (rfidType) {
         case RfidTypeEnum.zebra:
@@ -114,8 +127,10 @@ base class Sea2seeCollectionClient {
     }
   }
 
-  Future<bool> connectRfid(RfidConnectionTypeEnum? rfidType,
-      {String? macAddress}) async {
+  Future<bool> connectRfid(
+    RfidConnectionTypeEnum? rfidType, {
+    String? macAddress,
+  }) async {
     if (_sea2seeRfidCollectionClient == null) {
       throw Exception("RFID Client isn't initialized");
     } else {
@@ -127,7 +142,7 @@ base class Sea2seeCollectionClient {
         } else {
           isConnectionSuccessful =
               await _sea2seeRfidCollectionClient!.connect(rfidType.name) ??
-                  false;
+              false;
         }
       }
       _isRfidReaderConnected = isConnectionSuccessful;
@@ -156,7 +171,7 @@ base class Sea2seeCollectionClient {
     return await _sea2seeRfidCollectionClient!.stopInventory() ?? false;
   }
 
-// #region Authentication methods
+  // #region Authentication methods
   Future<bool> signIn(String username, String password) async {
     return _transmissionClient.signIn(username, password);
   }
@@ -164,9 +179,9 @@ base class Sea2seeCollectionClient {
   Future<bool> signOut() async {
     return _transmissionClient.signOut();
   }
-// #endregion
+  // #endregion
 
-// #region Distribution
+  // #region Distribution
 
   Future<DistributionDown> getDistribution(String barcode) async {
     if (_sea2seeQrCollectionClient != null) {
@@ -199,9 +214,9 @@ base class Sea2seeCollectionClient {
   Future<String> postDistribution(Distribution distribution) async {
     return await _transmissionClient.postDistribution(distribution);
   }
-// #endregion
+  // #endregion
 
-// #region Packaging
+  // #region Packaging
 
   Future<PackagingDown> getPackaging(String barcode) async {
     if (_sea2seeQrCollectionClient != null) {
@@ -234,9 +249,9 @@ base class Sea2seeCollectionClient {
   Future<String> postPackaging(Packaging packaging) async {
     return await _transmissionClient.postPackaging(packaging);
   }
-// #endregion
+  // #endregion
 
-// #region Retail
+  // #region Retail
 
   Future<RetailDown> getRetail(String barcode) async {
     if (_sea2seeQrCollectionClient != null) {
@@ -269,7 +284,7 @@ base class Sea2seeCollectionClient {
   Future<String> postRetail(Retail retail) async {
     return await _transmissionClient.postRetail(retail);
   }
-// #endregion
+  // #endregion
 
   Future<List<Boat>> getBoats() async {
     return await _transmissionClient.getBoats();
