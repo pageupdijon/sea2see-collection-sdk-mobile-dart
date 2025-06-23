@@ -274,10 +274,10 @@ packages:
     dependency: "direct main"
     description:
       name: sea2see_transmission
-      sha256: "2336a0fe88c6ce0be7bdacd1f042aadc164fceb25efd601cbb565fce85d81df6"
+      sha256: b56c0e687e3449ea867bb9cec0443e4cb2a52575e45502b9a5a2518947a007e8
       url: "https://pageup.jfrog.io/artifactory/api/pub/flutter-local/"
     source: hosted
-    version: "0.1.60"
+    version: "0.1.61"
   sky_engine:
     dependency: transitive
     description: flutter
