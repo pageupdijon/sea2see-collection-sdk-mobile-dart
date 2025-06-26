@@ -365,4 +365,8 @@ base class Sea2seeCollectionClient {
   Future<String> postFishAcquisition(FishAcquisition fishAcquisition) async {
     return await _transmissionClient.postFishAcquisition(fishAcquisition);
   }
+
+  Future<String> postCanning(Canning canning) async {
+    return await _transmissionClient.postCanning(canning);
+  }
 }
