@@ -369,4 +369,8 @@ base class Sea2seeCollectionClient {
   Future<String> postCanning(Canning canning) async {
     return await _transmissionClient.postCanning(canning);
   }
+
+  Future<String> postPackingList(PackingList packingList) async {
+    return await _transmissionClient.postPackingList(packingList);
+  }
 }
