@@ -377,4 +377,8 @@ base class Sea2seeCollectionClient {
   Future<String> postTunaShipping(TunaShipping tunaShipping) async {
     return await _transmissionClient.postTunaShipping(tunaShipping);
   }
+
+  Future<String> postSale(Sale sale) async {
+    return await _transmissionClient.postSale(sale);
+  }
 }
