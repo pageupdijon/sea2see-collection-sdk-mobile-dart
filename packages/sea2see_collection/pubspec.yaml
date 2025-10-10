@@ -1,6 +1,6 @@
 name: sea2see_collection
 description: "A new Flutter package project."
-version: 0.1.80
+version: 0.1.81
 publish_to: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
 repository: https://github.com/pageupdijon/sea2see-collection-sdk-mobile-dart
 
@@ -12,7 +12,7 @@ dependencies:
   flutter:
     sdk: flutter
   sea2see_transmission:
-    version: ^0.1.86
+    version: ^0.1.87
     hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
   sea2see_collection_qr_common:
     hosted: https://pageup.jfrog.io/artifactory/api/pub/flutter-local
