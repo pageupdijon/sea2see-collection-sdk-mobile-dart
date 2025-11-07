@@ -211,6 +211,10 @@ base class Sea2seeCollectionClient {
     return await _transmissionClient.postDistributions(distributions);
   }
 
+  Future<String> postSeaBreamDistributions(List<Distribution> distributions) async {
+    return await _transmissionClient.postSeaBreamDistributions(distributions);
+  }
+
   Future<String> postDistribution(Distribution distribution) async {
     return await _transmissionClient.postDistribution(distribution);
   }
